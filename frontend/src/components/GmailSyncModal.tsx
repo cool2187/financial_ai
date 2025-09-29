@@ -1,18 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { Loader2, CheckCircle, AlertCircle } from 'lucide-react';
-import { gmailSyncService, GmailSyncStatus } from '../services/gmailSync';
+import { googleSyncService, GoogleSyncStatus } from '../services/googleSync';
 import toast from 'react-hot-toast';
 
-interface GmailSyncModalProps {
+interface GoogleSyncModalProps {
   isOpen: boolean;
   onSyncComplete?: () => void;
 }
 
-const GmailSyncModal: React.FC<GmailSyncModalProps> = ({
+const GoogleSyncModal: React.FC<GoogleSyncModalProps> = ({
   isOpen,
   onSyncComplete
 }) => {
-  const [syncStatus, setSyncStatus] = useState<GmailSyncStatus | null>(null);
+  const [syncStatus, setSyncStatus] = useState<GoogleSyncStatus | null>(null);
 
   // Auto-start sync and poll for updates
   useEffect(() => {
@@ -20,12 +20,12 @@ const GmailSyncModal: React.FC<GmailSyncModalProps> = ({
 
     const initializeSync = async () => {
       try {
-        const status = await gmailSyncService.getSyncStatus();
+        const status = await googleSyncService.getSyncStatus();
         setSyncStatus(status);
         
         // Auto-start sync if needed
         if (status.needed) {
-          await gmailSyncService.startSync();
+          await googleSyncService.startSync();
         }
       } catch (error) {
         console.error('Failed to initialize Gmail sync:', error);
@@ -39,7 +39,7 @@ const GmailSyncModal: React.FC<GmailSyncModalProps> = ({
     // Poll for status updates
     const pollInterval = setInterval(async () => {
       try {
-        const status = await gmailSyncService.getSyncStatus();
+        const status = await googleSyncService.getSyncStatus();
         setSyncStatus(status);
 
         // If sync is completed or failed, notify parent
@@ -138,4 +138,4 @@ const GmailSyncModal: React.FC<GmailSyncModalProps> = ({
   );
 };
 
-export default GmailSyncModal;
+export default GoogleSyncModal;
